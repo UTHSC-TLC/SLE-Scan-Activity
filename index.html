@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Supportive Learning Environment Scan</title>
+<style>
+  :root{
+    --uts: #ff8200;
+    --uts-dark: #c95200;
+    --navy: #193b5a;
+    --ink: #1d2a35;
+    --muted: #52616d;
+    --line: #d6dde3;
+    --soft: #f4f7f9;
+    --strength: #eaf5ef;
+    --strength-line: #358252;
+    --attention: #fff3e6;
+    --attention-line: #bd6514;
+    --focus: #075ea8;
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:#eef2f5; color:var(--ink); font:16px/1.5 Arial, Helvetica, sans-serif; }
+  .page { max-width:1100px; margin:0 auto; padding:28px 20px 48px; }
+  .hero { background:var(--navy); color:white; border-radius:12px; padding:28px 32px; box-shadow:0 3px 10px #0002; }
+  .eyebrow { color:#ffd0a1; text-transform:uppercase; letter-spacing:.08em; font-size:.8rem; font-weight:bold; margin:0 0 8px; }
+  h1 { font-size:2rem; margin:0 0 8px; line-height:1.2; }
+  h2 { color:var(--navy); font-size:1.35rem; margin:0 0 10px; }
+  h3 { color:var(--navy); font-size:1.08rem; margin:0 0 10px; }
+  p { margin:0 0 12px; }
+  .intro, .panel, .summary { background:white; border:1px solid var(--line); border-radius:10px; margin-top:20px; padding:24px; }
+  .notice { border-left:5px solid var(--uts); background:#fff8f1; padding:12px 15px; margin:16px 0 0; }
+  .small { color:var(--muted); font-size:.92rem; }
+  .required { color:#a12828; font-weight:bold; }
+  .context-grid { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:18px 22px; }
+  .full { grid-column:1/-1; }
+  label.legend, .field-label { display:block; color:var(--navy); font-weight:bold; margin-bottom:7px; }
+  select, input[type="text"], textarea { width:100%; padding:10px 11px; border:1px solid #9aa8b3; border-radius:6px; font:inherit; color:var(--ink); background:white; }
+  select:focus, input:focus, textarea:focus, button:focus, summary:focus { outline:3px solid #77b8e8; outline-offset:2px; }
+  textarea { min-height:73px; resize:vertical; }
+  .choice-row { display:flex; flex-wrap:wrap; gap:8px 15px; }
+  .choice-row label, .check-item { cursor:pointer; }
+  input[type="radio"], input[type="checkbox"] { accent-color:var(--navy); width:17px; height:17px; vertical-align:-3px; margin:0 7px 0 0; }
+  .scan-heading { margin:30px 0 8px; }
+  .scan-instructions { margin-bottom:16px; color:var(--muted); }
+  details.category { background:white; border:1px solid var(--line); border-radius:9px; margin:12px 0; overflow:hidden; }
+  details[open] { border-color:#97adbd; box-shadow:0 2px 7px #163b5a12; }
+  summary { cursor:pointer; padding:17px 19px; color:var(--navy); font-weight:bold; list-style-position:inside; }
+  summary span { color:var(--muted); font-size:.9rem; font-weight:normal; margin-left:7px; }
+  .category-content { padding:0 19px 20px; }
+  .columns { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  .selection-group { border-radius:8px; padding:15px; }
+  .strength { background:var(--strength); border-top:4px solid var(--strength-line); }
+  .attention { background:var(--attention); border-top:4px solid var(--attention-line); }
+  .selection-group h3 { font-size:1rem; margin-bottom:8px; }
+  .selection-group ul { list-style:none; padding:0; margin:0; }
+  .check-item { display:block; padding:7px 3px; }
+  .note-wrap { margin-top:18px; }
+  .actions { display:flex; flex-wrap:wrap; gap:10px; margin:24px 0 8px; }
+  button { appearance:none; border:0; border-radius:6px; padding:11px 16px; font:inherit; font-weight:bold; cursor:pointer; }
+  .primary { background:var(--navy); color:white; }
+  .primary:hover { background:#102d45; }
+  .secondary { background:white; color:var(--navy); border:1px solid var(--navy); }
+  .danger { background:#fff; color:#9e2626; border:1px solid #a73c3c; }
+  .save-status { min-height:24px; color:#2e6c46; font-size:.92rem; }
+  .summary { margin-top:28px; border-top:6px solid var(--uts); }
+  .summary-header { display:flex; justify-content:space-between; align-items:baseline; gap:12px; border-bottom:1px solid var(--line); padding-bottom:12px; margin-bottom:17px; }
+  .summary-header h2 { margin:0; }
+  .summary-context { background:var(--soft); border-radius:7px; padding:14px; margin-bottom:18px; }
+  .summary-context p { margin:3px 0; }
+  .summary-category { margin:18px 0 22px; page-break-inside:avoid; }
+  .summary-category h3 { border-bottom:1px solid var(--line); padding-bottom:5px; }
+  .summary-list { margin:7px 0 0; padding-left:21px; }
+  .summary-list li { margin:5px 0; }
+  .summary-tag { color:var(--muted); font-size:.88rem; font-style:italic; }
+  .empty { color:var(--muted); font-style:italic; }
+  .summary-note { background:#f7f8fa; border-left:3px solid #8494a1; padding:9px 11px; margin:12px 0 0; white-space:pre-wrap; }
+  .print-only { display:none; }
+  .footer-note { font-size:.9rem; color:var(--muted); margin-top:16px; }
+  @media(max-width:720px) {
+    .page { padding:14px 12px 30px; }
+    .hero, .intro, .panel, .summary { padding:20px; }
+    .context-grid, .columns { grid-template-columns:1fr; }
+    h1 { font-size:1.65rem; }
+  }
+  @media print {
+    @page { size:auto; margin:.55in; }
+    body { background:white; font-size:10.5pt; }
+    .page { max-width:none; padding:0; }
+    .no-print, .intro, #scanTool, .actions, .save-status, .footer-note { display:none !important; }
+    .hero { display:none; }
+    .summary { display:block; border:0; border-top:5px solid #000; border-radius:0; box-shadow:none; margin:0; padding:0; }
+    .print-only { display:block; }
+    .summary-header { margin-top:0; }
+    h2, h3 { color:#000; }
+    .summary-category { break-inside:avoid; }
+    .summary-context { background:#f2f2f2; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="hero no-print">
+    <p class="eyebrow">Understanding Supportive Learning Environments</p>
+    <h1>Supportive Learning Environment Scan</h1>
+    <p>Explore the conditions that shape the learner experience in one teaching context.</p>
+  </header>
+
+  <section class="intro no-print">
+    <h2>Purpose</h2>
+    <p>Use this scan to notice strengths worth preserving and conditions that may require further investigation or improvement in a <strong>classroom, laboratory, simulation, clinical, or online learning environment</strong>.</p>
+    <div class="notice">
+      <strong>Select only what is meaningful in your setting.</strong> You do not need to respond to every statement. This is an exploratory activity, not a scorecard or an evaluation of teaching.
+    </div>
+    <p class="small" style="margin-top:14px;">When finished, review the submission summary, select <strong>Print / Save as PDF</strong>, and upload the saved PDF in the LMS. Your scan will inform the learner-perspective reflection and Part 1 of your Supportive Learning Environment Blueprint.</p>
+  </section>
+
+  <form id="scanTool" onsubmit="return false;">
+    <section class="panel">
+      <h2>1. Identify Your Teaching Context</h2>
+      <div class="context-grid">
+        <div>
+          <label class="field-label" for="environment">Primary teaching environment <span class="required">*</span></label>
+          <select id="environment" data-save>
+            <option value="">Select one...</option>
+            <option>Classroom or course setting</option>
+            <option>Laboratory</option>
+            <option>Simulation</option>
+            <option>Clinical setting</option>
+            <option>Online learning environment</option>
+            <option>Other or combination of settings</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="modality">Primary modality <span class="required">*</span></label>
+          <select id="modality" data-save>
+            <option value="">Select one...</option>
+            <option>In person</option>
+            <option>Online</option>
+            <option>Hybrid</option>
+            <option>Combination or varies by learning activity</option>
+          </select>
+        </div>
+        <div class="full">
+          <label class="field-label" for="experience">Learning experience being considered <span class="small">(optional)</span></label>
+          <input id="experience" data-save type="text" maxlength="180" placeholder="Example: Second-year nursing skills laboratory or bedside teaching during rounds">
+        </div>
+      </div>
+    </section>
+
+    <h2 class="scan-heading">2. Scan Your Environment</h2>
+    <p class="scan-instructions">Open the areas most relevant to your context. In each area, select existing strengths to preserve and/or conditions to investigate or improve. Add a brief note only when it will be useful later.</p>
+    <div id="categories"></div>
+
+    <div class="actions no-print">
+      <button type="button" class="primary" id="saveButton">Save Progress on This Device</button>
+      <button type="button" class="secondary" id="printButton">Print / Save as PDF</button>
+      <button type="button" class="danger" id="clearButton">Clear Responses</button>
+    </div>
+    <p class="save-status no-print" id="saveStatus" aria-live="polite"></p>
+  </form>
+
+  <section class="summary" id="summary">
+    <p class="print-only" style="font-weight:bold; margin-bottom:4px;">Creating Supportive Learning Environments Medallion</p>
+    <div class="summary-header">
+      <h2>Supportive Learning Environment Scan: Submission Summary</h2>
+      <span class="small" id="summaryDate"></span>
+    </div>
+    <div class="summary-context" id="summaryContext"></div>
+    <div id="summaryContent"></div>
+    <p class="footer-note">This scan captures initial observations. It is intended to support the next reflection activity and Blueprint development, not to provide a numerical rating of the learning environment.</p>
+  </section>
+</main>
+
+<script>
+const STORAGE_KEY = "uthscSupportiveEnvironmentScanV1";
+
+const scanCategories = [
+  {
+    id: "setting",
+    title: "A. Setting, Structure, and Learning Conditions",
+    hint: "Consider the features of the setting that shape participation, access, and support.",
+    strengths: [
+      "The learning setting supports communication and interaction.",
+      "Learners can readily locate the materials, equipment, technology, or information they need.",
+      "The schedule, sequence, and routines are predictable enough for learners to prepare.",
+      "Learners have reasonable opportunities to access faculty guidance, supervision, or help.",
+      "The learning-management system, physical space, clinical workflow, or simulation/laboratory setup is organized in a way that supports learning."
+    ],
+    attention: [
+      "Time is limited, rushed, fragmented, or separated by long gaps.",
+      "Group size, workflow, staffing, equipment, technology, or space makes participation or support difficult.",
+      "Learners may have difficulty locating materials, understanding procedures, or accessing needed tools.",
+      "The structure or pace may make it difficult for learners to prepare, participate, or ask questions.",
+      "Important aspects of the environment are outside my direct control but affect the learner experience."
+    ],
+    note: "What contextual factor seems most important to consider?"
+  },
+  {
+    id: "learners",
+    title: "B. Learners and Learning Demands",
+    hint: "Consider what learners may bring to the experience and what they are being asked to do.",
+    strengths: [
+      "Learners generally understand the purpose and professional relevance of the experience.",
+      "Learning activities are appropriately connected to the knowledge, skills, or decisions learners need to develop.",
+      "Learners have meaningful opportunities to practice, apply learning, or receive guidance.",
+      "The learning experience recognizes that learners may enter with different levels of prior knowledge, confidence, or experience."
+    ],
+    attention: [
+      "Learners may begin with uneven preparation or prior experience.",
+      "Learners may be uncertain about what knowledge, skills, or performance is expected.",
+      "The work may feel especially high stakes, unfamiliar, complex, or intimidating.",
+      "Learners may be managing competing academic, clinical, work, family, or professional demands.",
+      "I need more information about what learners expect, find challenging, or need in this setting."
+    ],
+    note: "What might make participation or persistence difficult for learners in this experience?"
+  },
+  {
+    id: "climate",
+    title: "C. Learning Climate, Participation, and Interactions",
+    hint: "Consider the messages learners receive through day-to-day interactions.",
+    strengths: [
+      "Faculty, learners, staff, and clinical team members communicate respectfully and professionally.",
+      "Learners are encouraged to ask questions and seek clarification.",
+      "Learners have opportunities to contribute, practice, or demonstrate their thinking.",
+      "Incomplete answers, misunderstandings, and mistakes are addressed constructively while appropriate standards are maintained.",
+      "Learners appear comfortable seeking guidance when they are uncertain or need help.",
+      "Expectations for peer, team, or interprofessional interactions are clear."
+    ],
+    attention: [
+      "Some learners may hesitate to ask questions, acknowledge uncertainty, or request help.",
+      "Participation may be concentrated among only some learners.",
+      "Learners may be concerned about embarrassment, negative reactions, evaluation, hierarchy, or making mistakes.",
+      "Faculty, peer, staff, or team interactions may send inconsistent messages about participation or help-seeking.",
+      "The environment may not provide enough structured opportunities for learners to contribute.",
+      "I need more information about how learners experience communication and interaction in this setting."
+    ],
+    note: "What messages might learners receive about asking questions, participating, or acknowledging uncertainty?"
+  },
+  {
+    id: "guidance",
+    title: "D. Clarity, Access, and Faculty Guidance",
+    hint: "Consider whether learners have the information and guidance needed to direct their effort.",
+    strengths: [
+      "Learners receive clear expectations for preparation, participation, communication, and performance.",
+      "Learners understand the purpose of important activities, assignments, skills, or clinical responsibilities.",
+      "Instructions and recurring routines are easy to locate and follow.",
+      "Learners know how and where to seek clarification or assistance.",
+      "Faculty communication and presence help learners understand what to do next."
+    ],
+    attention: [
+      "Expectations may be implied rather than communicated clearly.",
+      "Learners may be spending unnecessary effort figuring out what to do, where to go, or how to get help.",
+      "Communication, instructions, or access to resources may be inconsistent across instructors, sites, or learning activities.",
+      "Learners may not understand how to use feedback or guidance to improve.",
+      "I need more information about where learners experience confusion or avoidable obstacles."
+    ],
+    note: "Where might learners need greater clarity, access, or guidance?"
+  }
+];
+
+const categoriesContainer = document.getElementById("categories");
+
+function checkboxMarkup(category, type, item, index) {
+  const id = `${category.id}-${type}-${index}`;
+  return `<li><label class="check-item" for="${id}"><input type="checkbox" id="${id}" data-category="${category.id}" data-type="${type}" data-label="${escapeHtml(item)}"> ${escapeHtml(item)}</label></li>`;
+}
+
+function escapeHtml(value) {
+  return value.replace(/[&<>"']/g, char => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+  })[char]);
+}
+
+function buildCategories() {
+  categoriesContainer.innerHTML = scanCategories.map((category, index) => `
+    <details class="category" ${index === 0 ? "open" : ""}>
+      <summary>${category.title}<span>${category.hint}</span></summary>
+      <div class="category-content">
+        <div class="columns">
+          <section class="selection-group strength">
+            <h3>Existing strengths I want to preserve</h3>
+            <ul>${category.strengths.map((item, i) => checkboxMarkup(category, "strength", item, i)).join("")}</ul>
+          </section>
+          <section class="selection-group attention">
+            <h3>Conditions I may need to investigate or improve</h3>
+            <ul>${category.attention.map((item, i) => checkboxMarkup(category, "attention", item, i)).join("")}</ul>
+          </section>
+        </div>
+        <div class="note-wrap">
+          <label class="field-label" for="${category.id}-note">Optional note</label>
+          <textarea id="${category.id}-note" data-note="${category.id}" data-save placeholder="${escapeHtml(category.note)}"></textarea>
+        </div>
+      </div>
+    </details>
+  `).join("");
+}
+
+function selectedFor(categoryId, type) {
+  return Array.from(document.querySelectorAll(`input[data-category="${categoryId}"][data-type="${type}"]:checked`))
+    .map(input => input.dataset.label);
+}
+
+function addList(items, emptyMessage) {
+  if (!items.length) return `<p class="empty">${emptyMessage}</p>`;
+  return `<ul class="summary-list">${items.map(item => `<li>${escapeHtml(item)}</li>`).join("")}</ul>`;
+}
+
+function updateSummary() {
+  const environment = document.getElementById("environment").value || "Not selected";
+  const modality = document.getElementById("modality").value || "Not selected";
+  const experience = document.getElementById("experience").value.trim();
+
+  document.getElementById("summaryDate").textContent = `Prepared: ${new Date().toLocaleDateString()}`;
+  document.getElementById("summaryContext").innerHTML = `
+    <p><strong>Primary teaching environment:</strong> ${escapeHtml(environment)}</p>
+    <p><strong>Primary modality:</strong> ${escapeHtml(modality)}</p>
+    <p><strong>Learning experience being considered:</strong> ${experience ? escapeHtml(experience) : "<span class='summary-tag'>Not provided</span>"}</p>`;
+
+  document.getElementById("summaryContent").innerHTML = scanCategories.map(category => {
+    const strengths = selectedFor(category.id, "strength");
+    const attention = selectedFor(category.id, "attention");
+    const note = document.querySelector(`[data-note="${category.id}"]`).value.trim();
+    return `<section class="summary-category">
+      <h3>${category.title}</h3>
+      <p><strong>Strengths to preserve</strong></p>
+      ${addList(strengths, "No strengths selected in this area.")}
+      <p style="margin-top:12px;"><strong>Conditions to investigate or improve</strong></p>
+      ${addList(attention, "No conditions selected in this area.")}
+      ${note ? `<div class="summary-note"><strong>Optional note:</strong><br>${escapeHtml(note)}</div>` : ""}
+    </section>`;
+  }).join("");
+}
+
+function formState() {
+  return {
+    environment: document.getElementById("environment").value,
+    modality: document.getElementById("modality").value,
+    experience: document.getElementById("experience").value,
+    checked: Array.from(document.querySelectorAll('input[type="checkbox"]:checked')).map(input => input.id),
+    notes: Object.fromEntries(scanCategories.map(c => [c.id, document.querySelector(`[data-note="${c.id}"]`).value]))
+  };
+}
+
+function saveProgress(showMessage = true) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(formState()));
+  if (showMessage) {
+    document.getElementById("saveStatus").textContent = "Progress saved on this device and browser.";
+    setTimeout(() => document.getElementById("saveStatus").textContent = "", 4500);
+  }
+}
+
+function restoreProgress() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (!saved) return;
+    document.getElementById("environment").value = saved.environment || "";
+    document.getElementById("modality").value = saved.modality || "";
+    document.getElementById("experience").value = saved.experience || "";
+    (saved.checked || []).forEach(id => {
+      const input = document.getElementById(id);
+      if (input) input.checked = true;
+    });
+    Object.entries(saved.notes || {}).forEach(([category, value]) => {
+      const field = document.querySelector(`[data-note="${category}"]`);
+      if (field) field.value = value;
+    });
+    document.getElementById("saveStatus").textContent = "Previously saved progress was restored from this device.";
+  } catch (error) {
+    console.warn("Could not restore saved scan.", error);
+  }
+}
+
+buildCategories();
+restoreProgress();
+updateSummary();
+
+document.addEventListener("input", event => {
+  if (event.target.matches("input, textarea, select")) {
+    updateSummary();
+    saveProgress(false);
+  }
+});
+document.addEventListener("change", event => {
+  if (event.target.matches("input, textarea, select")) {
+    updateSummary();
+    saveProgress(false);
+  }
+});
+
+document.getElementById("saveButton").addEventListener("click", () => saveProgress(true));
+document.getElementById("printButton").addEventListener("click", () => {
+  updateSummary();
+  window.print();
+});
+document.getElementById("clearButton").addEventListener("click", () => {
+  if (confirm("Clear all selections and notes? This cannot be undone unless you have already saved a PDF.")) {
+    document.getElementById("scanTool").reset();
+    localStorage.removeItem(STORAGE_KEY);
+    updateSummary();
+    document.getElementById("saveStatus").textContent = "Responses cleared from this page and this device.";
+  }
+});
+</script>
+</body>
+</html>
